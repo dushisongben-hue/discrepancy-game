@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>食い違い探し｜掲載情報チェック体験（架空の見本）</title>
+<style>
+  :root{color-scheme:light;--ink:#1d2733;--muted:#5b6b7a;--line:#d8e0e7;--accent:#0b6e5d;--warn:#b45309;--bg:#f6f8f7;--card:#fff}
+  *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
+  main{max-width:880px;margin:0 auto;padding:24px 16px 48px}
+  h1{font-size:1.6rem;margin:.2em 0} .sub{color:var(--muted);margin-top:0}
+  .badge{display:inline-block;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 10px;font-size:.85rem;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+  .card h2{font-size:1rem;margin:0 0 10px}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:8px 10px;border-radius:8px;border:1px solid transparent}
+  .row b{font-weight:600;color:var(--muted);white-space:nowrap}
+  button.field{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin:4px 0;cursor:pointer;font:inherit;display:flex;justify-content:space-between;gap:12px}
+  button.field:hover{border-color:var(--accent)} button.field:focus-visible{outline:3px solid #9fd8cb;outline-offset:2px}
+  button.field.correct{border-color:var(--accent);background:#e7f4f0} button.field.wrong{border-color:var(--warn);background:#fdf1e3}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+  .primary{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 18px;font:inherit;cursor:pointer}
+  .ghost{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;font:inherit;cursor:pointer}
+  #feedback{min-height:3.2em} .ok{color:var(--accent);font-weight:700} .ng{color:var(--warn);font-weight:700}
+  .note{font-size:.9rem;color:var(--muted)} .cta{border:1px dashed var(--accent);border-radius:14px;padding:16px;background:#f0f8f5}
+</style>
+</head>
+<body>
+<main>
+  <span class="badge">架空の見本・無料体験</span>
+  <h1>食い違い探し</h1>
+  <p class="sub">公式情報と掲載側を見比べて、食い違っている項目をタップしてください。全3問。実在の店舗・商品ではありません。</p>
+  <div class="bar"><strong id="progress"></strong><span id="score" aria-live="polite"></span></div>
+  <div class="grid">
+    <section class="card" aria-label="公式情報"><h2>公式情報（正）</h2><div id="official"></div>
+      <p class="note" id="source"></p></section>
+    <section class="card" aria-label="掲載側"><h2>掲載側（食い違いをタップ）</h2><div id="listing"></div></section>
+  </div>
+  <p id="feedback" aria-live="polite"></p>
+  <div class="bar">
+    <button class="ghost" id="restart" type="button">最初から</button>
+    <button class="primary" id="next" type="button" hidden>次の問題へ</button>
+  </div>
+  <section class="cta" id="cta" hidden>
+    <h2>結果</h2><p id="result"></p>
+    <p>実務では「一致／差分／未確認」の3区分で、出典URL・確認日時・次に直す箇所まで残します。未確認の差分は、推測で直さず確認に回すのが原則です。</p>
+    <p><a href="https://manga-kanri-lab.booth.pm/items/9409935" target="_blank" rel="noopener">年末年始の掲載を自分で点検するパック（1,480円）を見る</a></p><p class="note">年末年始の営業時間・休業日が、公式・予約・SNS・検索掲載で食い違っていないか点検し、掲示文・投稿文まで作れるテンプレートです。</p>
+  </section>
+</main>
+<script>
+const rounds=[
+ {title:"第1問：架空カフェの年末営業",source:"出典：架空公式ページ／確認日：2026-12-17（見本）",
+  official:[["営業時間","10:00–19:00"],["12月31日","17:00まで"],["1月1日","休業"],["電話","000-0000-0001"]],
+  listing:[["営業時間","10:00–19:00"],["12月31日","19:00まで"],["1月1日","休業"],["電話","000-0000-0001"]],
+  answer:1,explain:"12月31日だけ時短です。年末年始は通常時間のまま残りやすい差分です。"},
+ {title:"第2問：架空食堂のデリバリー掲載",source:"出典：架空公式メニュー／確認日：2026-12-17（見本）",
+  official:[["唐揚げ定食","980円（税込）"],["内容","唐揚げ5個・ご飯・味噌汁"],["大盛り","可（+100円）"],["提供","11:00–21:00"]],
+  listing:[["唐揚げ定食","980円（税込）"],["内容","唐揚げ4個・ご飯・味噌汁"],["大盛り","可（+100円）"],["提供","11:00–21:00"]],
+  answer:1,explain:"名前と価格が同じでも内容量が違います。照合キーは商品名だけでなく内容・価格・提供状態まで含めます。"},
+ {title:"第3問：架空教室の冬期申込",source:"出典：架空公式案内／確認日：2026-12-17（見本）",
+  official:[["説明会申込締切","2026年12月20日"],["講習申込締切","2026年12月27日"],["対象","中学1・2年"],["定員状態","未確認"]],
+  listing:[["説明会申込締切","2026年12月27日"],["講習申込締切","2026年12月27日"],["対象","中学1・2年"],["定員状態","未確認"]],
+  answer:0,explain:"説明会と講習では締切の種類が違います。定員状態は公式で確認できないため「未確認」のままにします。"}
+];
+let i=0,score=0,locked=false;
+const $=id=>document.getElementById(id);
+function render(){
+  locked=false; const r=rounds[i];
+  $("progress").textContent=r.title+`（${i+1}/${rounds.length}）`;
+  $("score").textContent=`正解 ${score} / ${rounds.length}`;
+  $("source").textContent=r.source; $("feedback").textContent=""; $("next").hidden=true; $("cta").hidden=true;
+  $("official").innerHTML=r.official.map(([k,v])=>`<div class="row"><b>${k}</b><span>${v}</span></div>`).join("");
+  $("listing").innerHTML="";
+  r.listing.forEach(([k,v],idx)=>{
+    const b=document.createElement("button"); b.type="button"; b.className="field";
+    b.innerHTML=`<b>${k}</b><span>${v}</span>`;
+    b.onclick=()=>{
+      if(locked)return; locked=true;
+      const ok=idx===r.answer; if(ok)score++;
+      b.classList.add(ok?"correct":"wrong");
+      if(!ok)$("listing").children[r.answer].classList.add("correct");
+      $("score").textContent=`正解 ${score} / ${rounds.length}`;
+      $("feedback").innerHTML=`<span class="${ok?"ok":"ng"}">${ok?"正解です。":"惜しいです。正解の項目を緑で示しました。"}</span> ${r.explain}`;
+      if(i<rounds.length-1){$("next").hidden=false;$("next").focus();}
+      else{$("cta").hidden=false;$("result").textContent=`${rounds.length}問中 ${score}問正解でした。`;}
+    };
+    $("listing").appendChild(b);
+  });
+}
+$("next").onclick=()=>{i++;render();};
+$("restart").onclick=()=>{i=0;score=0;render();};
+render();
+</script>
+</body>
+</html>
